@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer YouTube Loop</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #eef2f7;
+            padding: 50px;
+        }
+
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px;
+        }
+
+        #youtube-player {
+            margin-top: 20px;
+            display: none;
+        }
+
+        #timerDisplay {
+            font-size: 40px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Timer YouTube Loop</h1>
+    <p>Masukkan durasi timer (detik):</p>
+    <input type="number" id="timerSeconds" placeholder="Contoh: 10"><br>
+    <p>Masukkan link YouTube:</p>
+    <input type="text" id="youtubeLink" placeholder="https://www.youtube.com/watch?v=VIDEO_ID"><br>
+    <button onclick="startTimer()">Mulai Timer</button>
+
+    <div id="timerDisplay">00:00</div>
+
+    <div id="youtube-player">
+        <iframe id="alarmVideo" width="560" height="315" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+
+    <script>
+        let timerInterval;
+
+        function extractVideoID(url) {
+            let videoID = null;
+            // Link panjang
+            let longMatch = url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+            if (longMatch) videoID = longMatch[1];
+            // Link pendek
+            let shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+            if (shortMatch) videoID = shortMatch[1];
+            return videoID;
+        }
+
+        function startTimer() {
+            const secondsInput = parseInt(document.getElementById('timerSeconds').value);
+            const youtubeLink = document.getElementById('youtubeLink').value.trim();
+
+            if (isNaN(secondsInput) || secondsInput <= 0) return;
+
+            const videoID = extractVideoID(youtubeLink);
+            if (!videoID) return;
+
+            let remaining = secondsInput;
+            document.getElementById('timerDisplay').textContent = formatTime(remaining);
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            timerInterval = setInterval(() => {
+                remaining--;
+                document.getElementById('timerDisplay').textContent = formatTime(remaining);
+
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    const youtubePlayer = document.getElementById('youtube-player');
+                    const alarmVideo = document.getElementById('alarmVideo');
+                    // autoplay + loop
+                    alarmVideo.src = `https://www.youtube.com/embed/${videoID}?autoplay=1&loop=1&playlist=${videoID}`;
+                    youtubePlayer.style.display = "block";
+                }
+            }, 1000);
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+    </script>
+</body>
+</html>
